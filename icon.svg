@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0a0a0a"/>
+  <rect x="40" y="40" width="432" height="432" rx="80" fill="#111"/>
+  <text x="256" y="200" font-family="serif" font-size="100" font-weight="900" fill="#e8d5a3" text-anchor="middle">行銷</text>
+  <text x="256" y="320" font-family="serif" font-size="80" font-weight="700" fill="#c4a96b" text-anchor="middle">六技</text>
+  <rect x="156" y="350" width="200" height="2" fill="#e8d5a3" opacity="0.4"/>
+</svg>

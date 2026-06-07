@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="行銷六技">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>行銷六技</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #080808;
+  --card: #121212;
+  --card2: #181818;
+  --border: #242424;
+  --accent: #e8d5a3;
+  --accent2: #c4a96b;
+  --text: #f0ece0;
+  --muted: #555;
+  --dim: #888;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Serif TC', serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── App Shell ── */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  position: relative;
+}
+
+/* ── Status bar spacer ── */
+.status-bar {
+  height: var(--safe-top);
+  background: var(--bg);
+  flex-shrink: 0;
+}
+
+/* ── Top Nav ── */
+.top-nav {
+  flex-shrink: 0;
+  background: var(--bg);
+  padding: 14px 20px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+
+.nav-back {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: var(--accent2);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+}
+
+.nav-back.visible {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.nav-back:active { background: var(--card); }
+
+.nav-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.nav-badge {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  background: var(--accent2);
+  color: #000;
+  padding: 2px 6px;
+  border-radius: 10px;
+  letter-spacing: 0.05em;
+}
+
+/* ── Screens ── */
+.screen {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  display: none;
+}
+
+.screen.active { display: block; }
+
+/* ── Home Screen ── */
+#home-screen {
+  padding: 0 0 calc(20px + var(--safe-bottom));
+}
+
+.home-hero {
+  padding: 28px 20px 24px;
+  text-align: center;
+  background: linear-gradient(180deg, #0f0f0f 0%, var(--bg) 100%);
+  border-bottom: 1px solid var(--border);
+}
+
+.hero-eyebrow {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: var(--accent2);
+  margin-bottom: 10px;
+}
+
+.hero-title {
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.25;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.hero-title em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.hero-flow {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+  line-height: 1.8;
+  margin-top: 14px;
+  padding: 12px 16px;
+  background: var(--card);
+  border-radius: 8px;
+  text-align: left;
+}
+
+.hero-flow span { color: var(--accent2); }
+
+/* Skill List */
+.skill-list {
+  padding: 16px 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skill-item {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  transition: background 0.15s, transform 0.1s;
+  position: relative;
+  overflow: hidden;
+}
+
+.skill-item:active {
+  background: var(--card2);
+  transform: scale(0.98);
+}
+
+.skill-item::after {
+  content: '›';
+  position: absolute;
+  right: 18px;
+  font-size: 20px;
+  color: var(--muted);
+}
+
+.skill-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.skill-info { flex: 1; min-width: 0; padding-right: 20px; }
+
+.skill-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  color: var(--accent2);
+  letter-spacing: 0.2em;
+  margin-bottom: 3px;
+}
+
+.skill-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.skill-desc {
+  font-size: 12px;
+  color: var(--dim);
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Skill Detail Screen ── */
+#skill-screen {
+  padding-bottom: calc(100px + var(--safe-bottom));
+}
+
+.skill-detail-hero {
+  padding: 24px 20px 20px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+
+.skill-detail-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  margin-bottom: 14px;
+}
+
+.skill-detail-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--accent2);
+  letter-spacing: 0.25em;
+  margin-bottom: 6px;
+}
+
+.skill-detail-name {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.skill-detail-meta {
+  font-size: 13px;
+  color: var(--dim);
+  line-height: 1.6;
+}
+
+/* Input area */
+.input-section {
+  padding: 20px 16px 0;
+}
+
+.section-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--accent2);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.input-textarea {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 15px;
+  color: var(--text);
+  font-family: 'Noto Serif TC', serif;
+  resize: none;
+  min-height: 120px;
+  line-height: 1.6;
+  transition: border-color 0.2s;
+  -webkit-appearance: none;
+}
+
+.input-textarea:focus {
+  outline: none;
+  border-color: var(--accent2);
+}
+
+.input-textarea::placeholder { color: var(--muted); }
+
+/* Output */
+.output-section {
+  padding: 16px 16px 0;
+  display: none;
+}
+
+.output-section.visible { display: block; }
+
+.output-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  font-size: 14px;
+  color: #ccc;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.output-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+}
+
+.dot-pulse {
+  display: flex;
+  gap: 4px;
+}
+
+.dot-pulse span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent2);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.dot-pulse span:nth-child(2) { animation-delay: 0.2s; }
+.dot-pulse span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes pulse {
+  0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
+  40% { opacity: 1; transform: scale(1); }
+}
+
+/* Copy button */
+.copy-btn {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--dim);
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0.08em;
+}
+
+.copy-btn:active { background: var(--card2); }
+.copy-btn.copied { color: var(--accent); border-color: var(--accent2); }
+
+/* ── Bottom Run Button ── */
+.bottom-action {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 12px 16px calc(12px + var(--safe-bottom));
+  background: linear-gradient(0deg, var(--bg) 70%, transparent);
+  display: none;
+  z-index: 100;
+}
+
+.bottom-action.visible { display: block; }
+
+.run-btn {
+  width: 100%;
+  background: var(--accent);
+  color: #000;
+  border: none;
+  border-radius: 14px;
+  padding: 17px;
+  font-family: 'Space Mono', monospace;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.run-btn:active { transform: scale(0.97); background: #f0e0b0; }
+.run-btn:disabled { opacity: 0.5; }
+
+/* Install prompt */
+.install-banner {
+  margin: 16px 16px 0;
+  background: linear-gradient(135deg, #1a1500, #120e00);
+  border: 1px solid #3a2e00;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.install-banner-text {
+  flex: 1;
+}
+
+.install-banner-text strong {
+  display: block;
+  font-size: 13px;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+
+.install-banner-text span {
+  font-size: 12px;
+  color: var(--muted);
+  font-family: 'Space Mono', monospace;
+}
+
+.install-btn-small {
+  background: var(--accent2);
+  color: #000;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dismiss-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px;
+  flex-shrink: 0;
+}
+
+/* Slide animations */
+.screen { animation: none; }
+
+@keyframes slideInRight {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slideOutLeft {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(-30%); opacity: 0; }
+}
+
+.slide-in { animation: slideInRight 0.28s cubic-bezier(0.4,0,0.2,1) both; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="status-bar"></div>
+
+  <!-- Top Nav -->
+  <div class="top-nav">
+    <button class="nav-back" id="navBack" onclick="goHome()">‹</button>
+    <div class="nav-title" id="navTitle">行銷六技</div>
+    <div class="nav-badge">AI</div>
+  </div>
+
+  <!-- Home Screen -->
+  <div class="screen active" id="home-screen">
+    <div class="home-hero">
+      <div class="hero-eyebrow">MARKETING × CLAUDE SKILL</div>
+      <div class="hero-title">行銷人的腦袋<br>裝進<em>六個 Skill</em></div>
+      <div class="hero-flow">
+        <span>完整工作流程</span><br>
+        定位 TA → 想切角 → 寫文案<br>
+        → 查風險 → 看數據 → 拍短影音
+      </div>
+    </div>
+
+    <div id="installBanner" class="install-banner">
+      <div class="install-banner-text">
+        <strong>📲 加入主畫面</strong>
+        <span>像 App 一樣使用</span>
+      </div>
+      <button class="install-btn-small" id="installBtn" onclick="installApp()">安裝</button>
+      <button class="dismiss-btn" onclick="dismissBanner()">×</button>
+    </div>
+
+    <div class="skill-list" id="skillList"></div>
+  </div>
+
+  <!-- Skill Detail Screen -->
+  <div class="screen" id="skill-screen">
+    <div class="skill-detail-hero">
+      <div class="skill-detail-icon" id="detailIcon"></div>
+      <div class="skill-detail-num" id="detailNum"></div>
+      <div class="skill-detail-name" id="detailName"></div>
+      <div class="skill-detail-meta" id="detailMeta"></div>
+    </div>
+
+    <div class="input-section">
+      <div class="section-label">輸入你的資訊</div>
+      <textarea class="input-textarea" id="userInput" rows="5"></textarea>
+    </div>
+
+    <div class="output-section" id="outputSection">
+      <div class="section-label">AI 輸出結果</div>
+      <div class="output-box" id="outputBox"></div>
+      <button class="copy-btn" id="copyBtn" onclick="copyOutput()">
+        <span>⎘</span> 複製結果
+      </button>
+    </div>
+  </div>
+
+  <!-- Bottom Run Button -->
+  <div class="bottom-action" id="bottomAction">
+    <button class="run-btn" id="runBtn" onclick="runSkill()">
+      <span id="runBtnIcon">▶</span>
+      <span id="runBtnText">執行 Skill</span>
+    </button>
+  </div>
+</div>
+
+<script>
+const skills = [
+  {
+    num: "01", icon: "✍️", color: "#1a1500",
+    name: "社群內容策略師",
+    meta: "丟關鍵字，產出多維切角＋高點擊標題組合",
+    placeholder: "輸入你的品牌、產品或主題\n\n例如：我賣天然護膚品，主打敏感肌，價位中高端",
+    system: `你是頂尖社群內容策略師，擅長多維切角創作高點擊率標題。
+
+當用戶輸入品牌/產品資訊時：
+1. 從「情感共鳴」「問題解決」「數據衝擊」「好奇驅動」「故事切入」5個維度切角
+2. 每個維度產2-3個具體吸睛標題
+3. 簡短說明每個標題的心理機制
+
+格式清晰，繁體中文，標題有力能引發IG/FB/Threads互動。`
+  },
+  {
+    num: "02", icon: "🎨", color: "#0a1500",
+    name: "品牌寫作風格",
+    meta: "設定一次語氣，自動產 FB / IG / Threads 三平台版本",
+    placeholder: "描述你的品牌語氣，以及要發的主題\n\n例如：品牌走親切專業風，這次要發新品上市的貼文",
+    system: `你是品牌文案專家，精通各平台寫作規範。
+
+根據品牌風格與主題，產出三個版本：
+- **FB版本**：較長、可說故事、適合加圖說
+- **IG版本**：前兩行超吸睛、hashtag策略、視覺感強
+- **Threads版本**：輕鬆口語、可斷句、引發討論的結尾
+
+繁體中文，保持品牌一致性同時讓每版本有其平台特色。`
+  },
+  {
+    num: "03", icon: "📊", color: "#00101a",
+    name: "廣告數據分析師",
+    meta: "貼上後台指標，翻譯演算法給優化方向",
+    placeholder: "貼上你的廣告數據\n\n例如：CTR 1.2%、CPM $280、ROAS 2.1、觸及 15000、點擊 180、轉換 8",
+    system: `你是資深 Meta 廣告數據分析師，把數字翻譯成可執行策略。
+
+分析步驟：
+1. 診斷各指標健康狀況（CTR/CPM/ROAS/頻率）
+2. 白話解釋「演算法為何這樣對待這則廣告」
+3. 找出最大瓶頸點
+4. 給3-5個具體優化行動（按優先順序）
+5. 預測調整後改善幅度
+
+親切易懂，讓無廣告背景的人也看得懂。繁體中文。`
+  },
+  {
+    num: "04", icon: "🛡️", color: "#1a0500",
+    name: "公關風險偵測",
+    meta: "發文前最後防線，預判酸民攻擊與正向迴響",
+    placeholder: "貼上準備發布的文案草稿\n\n（貼上你的 IG 貼文或廣告文案）",
+    system: `你是品牌公關顧問，專門在危機前預警。
+
+扮演三種角色分析文案：
+🧪「酸民模式」：找最易被攻擊的點，模擬5-8種負面留言
+🤔「誤讀模式」：找可能被誤解之處，說明哪些族群會誤解
+❤️「粉絲模式」：預測正向迴響，誰最可能分享或讚好
+🛡️「修正建議」：針對風險點給具體文案調整建議
+
+最後給「安全評分」（1-10分）與發文建議。繁體中文。`
+  },
+  {
+    num: "05", icon: "👤", color: "#15001a",
+    name: "受眾畫像師",
+    meta: "把模糊受眾變成有名字、有生活的 Persona",
+    placeholder: "描述你的目標受眾（可以很模糊）\n\n例如：25-35歲女性，關注健康，住都市，有穩定工作",
+    system: `你是消費者行為研究專家，把抽象受眾轉化為有溫度的人物角色。
+
+創建2個詳細 Persona，每個包含：
+- **基本檔案**：名字/年齡/職業/居住地/收入
+- **一天的生活**：典型一天、何時用社群媒體
+- **心理圖像**：最大煩惱、購買決策關鍵、被什麼廣告吸引
+- **與品牌的關係**：為何找到你、什麼讓她猶豫、成為忠實客的關鍵
+
+像描述真實的人，繁體中文，讓人讀完感覺認識了這個人。`
+  },
+  {
+    num: "06", icon: "🎬", color: "#001a0a",
+    name: "短影音腳本產生器",
+    meta: "30 秒腳本，從 Hook 到 CTA 一氣呵成",
+    placeholder: "描述影片主題與目的\n\n例如：介紹新款防曬乳的 Reels，目標讓敏感肌族群想買",
+    system: `你是短影音腳本創作師，熟悉 TikTok/Reels/Shorts 演算法。
+
+產出30秒腳本，格式如下：
+
+**📱 影片基本資訊**
+主題 / 目標平台 / 核心訊息（一句話）
+
+**🎬 逐秒腳本表格**
+| 時間 | 畫面 | 旁白/字幕 |
+（0-3s Hook → 展開 → CTA）
+
+**Hook策略**：說明開頭3秒為何有效
+**CTA設計**：結尾行動呼籲策略
+**剪輯建議**：音樂/濾鏡/特效
+
+具體可執行，繁體中文。`
+  }
+];
+
+let currentSkill = null;
+let outputText = '';
+let deferredPrompt = null;
+
+// PWA install
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBanner').style.display = 'flex';
+});
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('installBanner').style.display = 'none';
+});
+
+function installApp() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+  } else {
+    alert('在瀏覽器選單中選擇「加入主畫面」即可安裝 📲');
+  }
+}
+
+function dismissBanner() {
+  document.getElementById('installBanner').style.display = 'none';
+}
+
+// Render skill list
+function renderHome() {
+  const list = document.getElementById('skillList');
+  list.innerHTML = skills.map((s, i) => `
+    <div class="skill-item" onclick="openSkill(${i})">
+      <div class="skill-icon" style="background:${s.color}">${s.icon}</div>
+      <div class="skill-info">
+        <div class="skill-num">SKILL ${s.num}</div>
+        <div class="skill-name">${s.name}</div>
+        <div class="skill-desc">${s.meta}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openSkill(index) {
+  currentSkill = skills[index];
+  const s = currentSkill;
+
+  document.getElementById('detailIcon').textContent = s.icon;
+  document.getElementById('detailIcon').style.background = s.color;
+  document.getElementById('detailNum').textContent = `SKILL ${s.num}`;
+  document.getElementById('detailName').textContent = s.name;
+  document.getElementById('detailMeta').textContent = s.meta;
+
+  const ta = document.getElementById('userInput');
+  ta.placeholder = s.placeholder;
+  ta.value = '';
+
+  document.getElementById('outputSection').classList.remove('visible');
+  document.getElementById('outputBox').innerHTML = '';
+  outputText = '';
+
+  document.getElementById('navBack').classList.add('visible');
+  document.getElementById('navTitle').textContent = s.name;
+  document.getElementById('bottomAction').classList.add('visible');
+
+  document.getElementById('home-screen').classList.remove('active');
+  const skillScreen = document.getElementById('skill-screen');
+  skillScreen.classList.add('active', 'slide-in');
+  skillScreen.scrollTop = 0;
+
+  setTimeout(() => skillScreen.classList.remove('slide-in'), 300);
+}
+
+function goHome() {
+  document.getElementById('navBack').classList.remove('visible');
+  document.getElementById('navTitle').textContent = '行銷六技';
+  document.getElementById('bottomAction').classList.remove('visible');
+
+  document.getElementById('skill-screen').classList.remove('active');
+  document.getElementById('home-screen').classList.add('active');
+  currentSkill = null;
+}
+
+async function runSkill() {
+  const input = document.getElementById('userInput').value.trim();
+  if (!input) {
+    document.getElementById('userInput').focus();
+    document.getElementById('userInput').style.borderColor = '#c4a96b';
+    setTimeout(() => document.getElementById('userInput').style.borderColor = '', 1000);
+    return;
+  }
+
+  const btn = document.getElementById('runBtn');
+  const btnText = document.getElementById('runBtnText');
+  const btnIcon = document.getElementById('runBtnIcon');
+  const outputSection = document.getElementById('outputSection');
+  const outputBox = document.getElementById('outputBox');
+
+  btn.disabled = true;
+  btnText.textContent = '運行中...';
+  btnIcon.textContent = '⟳';
+
+  outputSection.classList.add('visible');
+  outputBox.innerHTML = `
+    <div class="output-loading">
+      <div class="dot-pulse">
+        <span></span><span></span><span></span>
+      </div>
+      AI 正在思考中
+    </div>
+  `;
+
+  document.getElementById('skill-screen').scrollTo({ top: 9999, behavior: 'smooth' });
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        system: currentSkill.system,
+        messages: [{ role: "user", content: input }]
+      })
+    });
+
+    const data = await res.json();
+    outputText = data.content?.map(b => b.text || '').join('') || '無法取得回應';
+    outputBox.textContent = outputText;
+
+    setTimeout(() => {
+      document.getElementById('skill-screen').scrollTo({ top: 9999, behavior: 'smooth' });
+    }, 100);
+  } catch (err) {
+    outputBox.innerHTML = `<span style="color:#c44;font-family:'Space Mono',monospace;font-size:12px">❌ 錯誤：${err.message}</span>`;
+  } finally {
+    btn.disabled = false;
+    btnText.textContent = '重新執行';
+    btnIcon.textContent = '↺';
+  }
+}
+
+function copyOutput() {
+  if (!outputText) return;
+  navigator.clipboard.writeText(outputText).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.classList.add('copied');
+    btn.innerHTML = '<span>✓</span> 已複製';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = '<span>⎘</span> 複製結果';
+    }, 2000);
+  });
+}
+
+// Service Worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+renderHome();
+</script>
+</body>
+</html>
